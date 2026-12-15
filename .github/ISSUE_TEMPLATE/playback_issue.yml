@@ -1,0 +1,50 @@
+name: Playback Problem
+description: Report video, audio language, subtitle, quality, or OP/ED skip issues.
+labels: ["playback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never paste signed or expiring stream URLs, tokens, or authentication headers.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Fedora Linux Desktop (libmpv)
+        - Android Mobile / Tablet (Media3 ExoPlayer)
+        - Android TV / Google TV (Media3 ExoPlayer)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: astroAnime Version
+      placeholder: "0.1.4"
+    validations:
+      required: true
+  - type: dropdown
+    id: source_type
+    attributes:
+      label: Media Source Type
+      options:
+        - Local Video File
+        - Self-Hosted Jellyfin
+        - Online Streaming Provider
+        - Direct Authorized Stream URL
+    validations:
+      required: true
+  - type: input
+    id: audio_sub
+    attributes:
+      label: Requested Audio & Subtitle Languages
+      placeholder: "e.g., ENG DUB + English subtitles / SUB + Russian subtitles / RU DUB + Off"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Observed Playback Behavior
+      description: Include audio/video sync issues, silent tracks, wrong language, or seek/skip behavior.
+    validations:
+      required: true

@@ -1,0 +1,48 @@
+name: Bug Report
+description: Report a crash, freeze, UI glitch, or incorrect behavior in astroAnime.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please **do not** include passwords, Jellyfin tokens, signed media URLs, or personal database files.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Fedora Linux Desktop (RPM)
+        - Android Phone
+        - Android Tablet
+        - Android TV / Google TV
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: astroAnime Version
+      placeholder: "0.1.4"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open ...
+        2. Select ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Sanitized Logs / Local Diagnostics (Optional)
+      description: Ensure all tokens, URLs, and personal paths are redacted before pasting.

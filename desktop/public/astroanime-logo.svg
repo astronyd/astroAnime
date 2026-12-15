@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="35%" cy="28%" r="75%">
+      <stop offset="0%" stop-color="#1E1B3A"/>
+      <stop offset="55%" stop-color="#10101A"/>
+      <stop offset="100%" stop-color="#07070D"/>
+    </radialGradient>
+    <linearGradient id="orbit" x1="80" y1="390" x2="432" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C5CFF"/>
+      <stop offset="55%" stop-color="#5B8CFF"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="star" x1="196" y1="136" x2="332" y2="376" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="55%" stop-color="#C4B5FD"/>
+      <stop offset="100%" stop-color="#60A5FA"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="10" y="10" width="492" height="492" rx="102" stroke="#7C5CFF" stroke-opacity="0.28" stroke-width="4"/>
+  <!-- Subtle orbital ring -->
+  <ellipse cx="256" cy="256" rx="176" ry="74" transform="rotate(-26 256 256)" stroke="url(#orbit)" stroke-width="14" stroke-linecap="round"/>
+  <!-- Cinematic play-star emblem -->
+  <path d="M214 162 L352 256 L214 350 Z" fill="url(#star)" stroke="#0A0A14" stroke-width="8" stroke-linejoin="round"/>
+  <!-- Four-point astronomical sparkle -->
+  <path d="M364 118 L372 140 L394 148 L372 156 L364 178 L356 156 L334 148 L356 140 Z" fill="#38BDF8"/>
+  <circle cx="144" cy="356" r="10" fill="#A78BFA"/>
+  <circle cx="164" cy="144" r="5" fill="#93C5FD" fill-opacity="0.8"/>
+</svg>

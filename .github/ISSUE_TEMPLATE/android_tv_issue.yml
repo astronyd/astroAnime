@@ -1,0 +1,25 @@
+name: Android TV / Remote Control Issue
+description: Report D-pad focus traps, remote button behavior, or television layout issues.
+labels: ["android-tv"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: astroAnime TV Version
+      placeholder: "0.1.4"
+    validations:
+      required: true
+  - type: input
+    id: tv_os
+    attributes:
+      label: Android TV / Google TV Version
+      placeholder: "e.g., Android TV 11 / Google TV 12"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Focus / Remote Navigation Problem
+      description: Describe which screen or player drawer had focus loss, unreachable controls, or layout clipping.
+    validations:
+      required: true

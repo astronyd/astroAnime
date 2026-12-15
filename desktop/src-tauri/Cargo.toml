@@ -1,0 +1,29 @@
+[package]
+name = "astroanime-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "astroAnime privacy-first desktop anime player and library"
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+astro-core = { path = "../crates/astro-core" }
+astro-mpv = { path = "../crates/astro-mpv" }
+chrono = { version = "0.4", features = ["serde"] }
+dirs = "6"
+keyring = { version = "3", features = ["linux-native-sync-persistent", "crypto-rust"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2.13", features = [] }
+tauri-plugin-dialog = "2.9"
+tauri-plugin-opener = "2.7"
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "macros", "time"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url = "2"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.19"
+libloading = "0.8"

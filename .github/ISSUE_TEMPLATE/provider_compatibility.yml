@@ -1,0 +1,36 @@
+name: Provider Compatibility Issue
+description: Report broken episode matching, unavailable streams, or language detection issues on a provider.
+labels: ["provider"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not share tokens, private server URLs, or copyrighted media links.
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Provider
+      options:
+        - AniZone
+        - Zoko
+        - AniLiberty
+        - AnimeVost
+        - Jellyfin (Self-Hosted)
+        - AniList (Metadata)
+        - AniSkip (Skip Timestamps)
+    validations:
+      required: true
+  - type: input
+    id: title_ep
+    attributes:
+      label: Anime Title & Episode Number
+      placeholder: "e.g., Naruto — Episode 1"
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Expected vs. Actual Behavior
+      description: Describe mismatched seasons/episodes, missing language tracks, or timeout behavior.
+    validations:
+      required: true

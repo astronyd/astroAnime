@@ -1,0 +1,29 @@
+name: Feature Request
+description: Suggest an improvement consistent with astroAnime's privacy-first design.
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Target Platform(s)
+      options:
+        - All Platforms
+        - Fedora Linux Desktop
+        - Android Mobile / Tablet
+        - Android TV / Google TV
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature Summary
+      description: What problem does this solve, and how should it behave?
+    validations:
+      required: true
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Privacy & Offline Impact
+      description: Does this feature require any new network access or external service?
+    validations:
+      required: true

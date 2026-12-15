@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "astroAnime LAN Sync Payload v1",
+  "description": "Privacy-first device-to-device progress sync payload. No cloud servers, no persistent tracking IDs; uses ephemeral session pairing tokens.",
+  "type": "object",
+  "required": ["schemaVersion", "exportedAt", "ephemeralSessionId", "progressEntries"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "exportedAt": { "type": "string", "format": "date-time" },
+    "ephemeralSessionId": { "type": "string" },
+    "progressEntries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["mediaKey", "episodeNumber", "positionSeconds", "durationSeconds", "updatedAt"],
+        "properties": {
+          "mediaKey": { "type": "string" },
+          "episodeNumber": { "type": "number" },
+          "positionSeconds": { "type": "number" },
+          "durationSeconds": { "type": "number" },
+          "audioLanguage": { "type": ["string", "null"] },
+          "subtitleLanguage": { "type": ["string", "null"] },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  }
+}

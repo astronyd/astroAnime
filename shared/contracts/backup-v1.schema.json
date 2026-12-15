@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "astroAnime Library Backup v1",
+  "type": "object",
+  "required": ["schemaVersion", "exportedAt", "appVersion", "library", "history", "collections", "settings"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "exportedAt": { "type": "string", "format": "date-time" },
+    "appVersion": { "type": "string" },
+    "library": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["mediaKey", "title", "status", "progressEpisodes", "updatedAt"],
+        "properties": {
+          "mediaKey": { "type": "string" },
+          "anilistId": { "type": ["integer", "null"] },
+          "malId": { "type": ["integer", "null"] },
+          "title": { "type": "string" },
+          "titleNative": { "type": ["string", "null"] },
+          "titleEnglish": { "type": ["string", "null"] },
+          "coverUrl": { "type": ["string", "null"] },
+          "status": { "enum": ["watching", "completed", "planning", "on_hold", "dropped"] },
+          "favorite": { "type": "boolean" },
+          "progressEpisodes": { "type": "integer", "minimum": 0 },
+          "totalEpisodes": { "type": ["integer", "null"] },
+          "rating": { "type": ["number", "null"], "minimum": 0, "maximum": 10 },
+          "notes": { "type": "string" },
+          "rewatchCount": { "type": "integer", "minimum": 0 },
+          "completedAt": { "type": ["string", "null"] },
+          "updatedAt": { "type": "string" }
+        }
+      }
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["mediaKey", "episodeNumber", "positionSeconds", "durationSeconds", "watchedAt"],
+        "properties": {
+          "mediaKey": { "type": "string" },
+          "title": { "type": "string" },
+          "episodeNumber": { "type": "number" },
+          "episodeTitle": { "type": ["string", "null"] },
+          "sourceKind": { "type": "string" },
+          "sourceRef": { "type": "string" },
+          "positionSeconds": { "type": "number", "minimum": 0 },
+          "durationSeconds": { "type": "number", "minimum": 0 },
+          "audioLanguage": { "type": ["string", "null"] },
+          "subtitleLanguage": { "type": ["string", "null"] },
+          "watchedAt": { "type": "string" }
+        }
+      }
+    },
+    "collections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "mediaKeys"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "mediaKeys": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "settings": { "type": "object" }
+  }
+}

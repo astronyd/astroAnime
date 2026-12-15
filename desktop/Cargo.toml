@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/astro-mpv",
+    "crates/astro-core",
+    "src-tauri",
+]
+
+[workspace.package]
+version = "0.1.4"
+edition = "2024"
+license = "MIT"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
