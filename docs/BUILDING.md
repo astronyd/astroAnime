@@ -32,22 +32,23 @@ npm --prefix desktop ci
 ./scripts/generate-test-media.sh
 
 # 3. Run Rust unit, offline privacy, and libmpv integration tests
-cargo test --manifest-path desktop/Cargo.toml
+cargo test --locked --manifest-path desktop/Cargo.toml
 
 # 4. Typecheck and build the production React UI
 npm --prefix desktop run typecheck
 npm --prefix desktop run build
 
-# 5. Build a native Fedora x86_64 RPM with remapped build paths
+# 5. Build a native Fedora x86_64 RPM with remapped build paths and NEVRA verification
 ./scripts/build-desktop-rpm.sh
 
 # 6. Run the automated source & binary privacy audit
 ./scripts/privacy-audit.sh
 ```
 
-The generated RPM is written to `releases/<version>/linux/astroAnime-<version>-x86_64.rpm` (or `$ASTROANIME_RPM_OUT_DIR` if set).
-
-> **Note on Reproducible Path Remapping:** `scripts/build-desktop-rpm.sh` sets `--remap-path-prefix` for `CARGO_HOME`, the repository root, and `$HOME` so local filesystem paths are not embedded inside the compiled ELF executable.
+`scripts/build-desktop-rpm.sh` automatically:
+- Cleans stale RPMs from `desktop/target/release/bundle/rpm` before bundling.
+- Applies `--remap-path-prefix` for `CARGO_HOME`, the repository root, and `$HOME` so local filesystem paths are not embedded inside the ELF executable.
+- Verifies that exactly one RPM was produced, checks exact `NAME-VERSION-RELEASE.ARCH`, and confirms zero `$HOME` path occurrences in the packaged payload.
 
 ---
 
@@ -61,11 +62,11 @@ The generated RPM is written to `releases/<version>/linux/astroAnime-<version>-x
   sdk.dir=/path/to/your/Android/Sdk
   ```
 
-The Gradle wrapper (`android/gradle/wrapper/gradle-wrapper.properties`) pins Gradle `8.11.1` with its official `distributionSha256Sum` so Gradle verifies the distribution automatically before executing.
+The Gradle wrapper (`android/gradle/wrapper/gradle-wrapper.properties`) pins Gradle `8.11.1` with its official `distributionSha256Sum` (`f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6`), verified automatically before execution.
 
 ### Unit Tests, Lint & Unsigned Builds
 
-Contributors do **not** need production signing keys to compile debug or unsigned release builds:
+Contributors do **not** need private signing keys to compile debug or unsigned release variants:
 
 ```bash
 # Run Android JVM unit tests (:core and :providers)
@@ -80,20 +81,22 @@ cd android
   --no-daemon
 ```
 
-Or use the convenience wrapper to run tests and build debug APKs:
+### Independent Contributor Self-Signing (Optional)
+
+`scripts/sign-android-release.sh` separates first-time key creation from release signing and never auto-generates a key during signing:
 
 ```bash
-./scripts/build-android-apks.sh
-```
-
-### Local Release Signing (Optional, Maintainers / Personal Builds)
-
-If you want to sign your own release APKs locally with your own keystore:
-
-```bash
+# 1. One-time creation of your own contributor keystore (interactive TTY password prompt)
 ./scripts/sign-android-release.sh \
-  --keystore "$HOME/.local/share/astroanime-signing/release.p12" \
-  --alias "astroanime-release"
+  --init-keystore \
+  --keystore "$HOME/.local/share/astroanime-dev-signing/contributor.p12" \
+  --alias "contributor-key"
+
+# 2. Sign your own non-official builds (outputs *-selfsigned.apk)
+./scripts/sign-android-release.sh \
+  --keystore "$HOME/.local/share/astroanime-dev-signing/contributor.p12" \
+  --alias "contributor-key" \
+  --contributor-self-sign
 ```
 
-`keytool` and `apksigner` prompt directly on your interactive terminal for the keystore password—no passwords are read from environment variables or CLI flags. Never commit `.p12`, `.jks`, or `.keystore` files to Git.
+Official maintainer builds use `--official` (which verifies both Mobile and TV APKs against the published official certificate SHA-256 fingerprint before writing outputs and aborts on any mismatch). Passwords are always entered directly via `keytool`/`apksigner` interactive terminal prompts—never via CLI flags or environment variables.

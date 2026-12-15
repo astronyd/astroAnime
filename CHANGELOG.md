@@ -8,7 +8,8 @@ All notable changes to **astroAnime** are documented in this file.
 - Enforced default-deny cleartext traffic (`usesCleartextTraffic="false"` and `<base-config cleartextTrafficPermitted="false">`) on Android Mobile and Android TV with narrowly scoped local hostname exceptions for self-hosted Jellyfin.
 - Automatically upgraded AnimeVost MP4 stream URLs (`*.animetop.info`) to HTTPS across Desktop and Android.
 - Added bounded redirect validation blocking `HTTPS -> HTTP` downgrades, disallowing credentials over non-local HTTP, and stripping `Authorization`, `X-Emby-*`, `Cookie`, and `token` headers on cross-host redirects.
-- Hardened build and release hygiene: portable SDK/JDK discovery in Android scripts, pinned official Gradle `8.11.1` `distributionSha256Sum`, interactive TTY-only signing prompts without exported password environment variables, and reproducible Rust `--remap-path-prefix` build remapping for Fedora RPMs.
+- Hardened build and release hygiene: portable SDK/JDK discovery in Android scripts, pinned official Gradle `8.11.1` `distributionSha256Sum`, fail-closed interactive TTY signing script with separated `--init-keystore` and official fingerprint continuity checks (`scripts/sign-android-release.sh`), and deterministic path-remapped Fedora RPM packaging (`0.1.4-2.fc45`, zero embedded local build paths).
+- Finalized standard MIT License (`LICENSE`), `ATTRIBUTIONS.md`, and complete runtime/system/build dependency notices (`THIRD_PARTY_NOTICES.md`).
 
 ### Fixed
 - Eliminated sequel and season contamination during episode resolution (such as *Naruto* vs. *Naruto: Shippuuden* and OVA/Special collisions) through shared canonical title/sequel boundary matching, MAL ID checks, release-year tolerances, and episode-count guards.

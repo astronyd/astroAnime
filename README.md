@@ -9,120 +9,70 @@
 </p>
 
 <p align="center">
-  Fedora Linux Desktop &middot; Android Mobile &amp; Tablet &middot; Android TV &amp; Google TV
+  Fedora Linux Desktop &middot; Android Mobile &amp; Tablet &middot; Android TV &amp; Google TV &middot; MIT License
 </p>
 
 ---
 
 ## Overview
 
-**astroAnime** is an independent, local-first anime player and personal library manager built for daily use across desktop, phone, tablet, and television. It combines online anime discovery and multilingual playback with a local media library, strict offline controls, and zero telemetry.
+**astroAnime** is an independent, local-first anime player and personal library manager built for daily use across desktop, phone, tablet, and television. It combines online anime discovery, multilingual audio/subtitle playback, and self-hosted/local media libraries with strict offline controls and zero telemetry.
 
-### Supported Platforms
+### Platform Compatibility
 
-| Platform | Stack | Packaging | Target Architectures |
+| Platform | Tech Stack | Package / ID | Supported Targets |
 |---|---|---|---|
-| **Fedora Linux Desktop** | Rust, Tauri 2, React 19, TypeScript, SQLite (`rusqlite`), dynamic system `libmpv.so.2` | Native `.rpm` | `x86_64` (Wayland / Hyprland & GTK3) |
-| **Android Mobile & Tablet** | Kotlin, Jetpack Compose, Material 3, AndroidX Media3 ExoPlayer, Room | Signed `.apk` (`io.github.astronyd.astroanime`) | ARM64 / ARMv7 / x86_64 (Android 8.0+ / API 26–35) |
-| **Android TV & Google TV** | Kotlin, Compose for TV (`LEANBACK_LAUNCHER`), AndroidX Media3 ExoPlayer, Room | Signed `.apk` (`io.github.astronyd.astroanime.tv`) | ARM64 / ARMv7 / x86_64 (Android 8.0+ / API 26–35) |
+| **Fedora Linux Desktop** | Rust, Tauri 2, React 19, TypeScript, SQLite (`rusqlite`), dynamic system `libmpv.so.2` | Native `.rpm` (`astro-anime`) | `x86_64` (Wayland / Hyprland & GTK3) |
+| **Android Mobile & Tablet** | Kotlin, Jetpack Compose, Material 3, AndroidX Media3 ExoPlayer, Room | Signed `.apk` (`io.github.astronyd.astroanime`) | Android 8.0+ (API 26–35; adaptive phone & tablet layouts) |
+| **Android TV & Google TV** | Kotlin, Compose for TV (`LEANBACK_LAUNCHER`), AndroidX Media3 ExoPlayer, Room | Signed `.apk` (`io.github.astronyd.astroanime.tv`) | Android 8.0+ (API 26–35; 100% D-pad remote control) |
 
 ---
 
-## Key Features
+## Features
 
-- **Multilingual Playback:** Seamless in-player switching between Japanese Original (`SUB`), English Dub (`ENG DUB`), and Russian Dub (`RU DUB`), plus embedded audio tracks and dubbing studio selection where supported.
-- **Independent Audio & Subtitles:** Configure audio and subtitle tracks independently (`EN`, `RU`, `JA`, `Auto`, or `Off`), with SRT/ASS/SSA/VTT support, styling controls, timing offset, and dual-subtitle desktop mode.
-- **In-Player Controls:** Switch streaming sources, audio languages, subtitles, video quality (`360p`–`1080p`/`Auto`), episodes, playback speed, and aspect ratio without leaving playback.
-- **Streaming & Playback Preferences:** Five-tier preference resolution (Active Session > Per-Anime Override > Language Override > Global Settings > Compatible Fallback), **Strict Preferred Source Locking**, configurable OP/ED intro & ending skipping (with 5-second Undo Skip and post-credit protection), Next Episode preloading, and autoplay countdown.
-- **Personal Local Library:** Track Watching, Completed, Planning, On Hold, Dropped, Favorites, ratings, notes, continue watching, watch history, and local media folders.
-- **Local JSON Backup & Restore:** Schema-versioned transactional JSON export and import across Desktop, Android Mobile/Tablet, and Android TV—excluding credentials, tokens, signed stream URLs, and diagnostics.
-- **Self-Hosted & Local Media:** Connect your own Jellyfin server (credentials stored in Linux Secret Service or Android Keystore) or play local video files and authorized stream URLs.
+- **In-Player Audio & Subtitle Controls:** Switch directly inside the player between Japanese Original (`SUB`), English Dub (`ENG DUB`), Russian Dub (`RU DUB`), embedded audio tracks, and dubbing studios without leaving playback. Configure subtitles (`EN`, `RU`, `JA`, `Auto`, or `Off`) independently with SRT/ASS/SSA/VTT support, styling, sync offset, and desktop dual-subtitle mode.
+- **Provider Selection & Strict Source Locking:** Five-tier preference hierarchy (*Active Session > Per-Anime Override > Language Override > Global Settings > Compatible Fallback*) plus **Selected Source Only (Strict Lock)** to restrict playback strictly to your chosen provider and language without silent language substitution or queries to unrelated providers.
+- **Quality Selection & Demuxed HLS Support:** Choose `Auto`, `360p`, `480p`, `720p`, `1080p`, `Highest`, or `Data Saver` directly inside the player while preserving separate `#EXT-X-MEDIA` audio groups and playback position.
+- **Intro & Outro Skipping:** Independent Opening and Ending controls (`Disabled`, `Show Button`, or `Auto Skip` with configurable countdown, 5-second `Undo Skip`, loop prevention, and post-credit protection), backed by optional AniSkip lookups and provider markers.
+- **Local Library, History & JSON Backup/Restore:** Track Watching, Completed, Planning, On Hold, Dropped, Favorites, ratings, notes, watch history, continue watching, and local media folders. Export and restore everything locally via schema-versioned transactional JSON backups (excluding credentials, tokens, signed URLs, and diagnostics).
+- **Self-Hosted & Local Media:** Stream from your own Jellyfin server (credentials stored in Linux Secret Service or Android Keystore) or play local video files and authorized direct stream URLs.
 
 ---
 
-## Privacy Principles
+## Privacy Architecture
 
-- **Zero telemetry, analytics, crash reporting, ads, or device fingerprinting.**
+- **Zero telemetry, analytics, crash reporting, advertising SDKs, or device fingerprinting.**
 - **No mandatory accounts and no developer-operated backend.**
-- **All personal library data, watch history, and settings stay local on your device.**
-- **Single-toggle Offline Mode** hard-blocks all outbound network traffic across metadata, streaming providers, artwork, skip timestamps, and downloads.
-- **Default-deny cleartext transport** with HTTPS enforcement on public hosts and redirect downgrade protection.
+- **Local-first SQLite / Room storage** (`android:allowBackup="false"` on Android).
+- **Single-toggle Offline Mode** and per-feature / per-provider network permissions enforced centrally via `PrivacyGate` (Rust) and `PrivacyGate` + `PrivacyNetworkInterceptor` (Android).
+- **Default-deny cleartext transport** (`usesCleartextTraffic="false"` on Android), `HTTPS -> HTTP` downgrade blocking, and cross-host credential header stripping.
 
-See [PRIVACY.md](PRIVACY.md) for the complete inventory of local storage and optional external services.
-
----
-
-## System Requirements
-
-### Fedora Linux Desktop
-- Fedora Linux (`x86_64`) with Wayland (Hyprland / GNOME) or X11
-- System libraries: `mpv-libs` (`libmpv.so.2`), `gtk3`, `webkit2gtk4.1`, `libglvnd-egl`, `dbus-libs`
-- Build dependencies: Rust (Edition 2024 toolchain), Node.js 20+ & `npm`, `rpmbuild`, `ffmpeg` (optional, for regenerating local test fixtures)
-
-### Android Mobile, Tablet & TV
-- Runtime: Android 8.0+ (API 26–35)
-- Build dependencies: JDK 21, Android SDK (`compileSdk 35`, `build-tools 35.0.0`)
+See [PRIVACY.md](PRIVACY.md) for the complete local storage and external services inventory.
 
 ---
 
 ## Installation
 
-### Fedora Linux (RPM)
-Download the Fedora `x86_64` RPM package (and verify its SHA-256 digest against the release `SHA256SUMS.txt` file), then install or upgrade:
+Full verification and step-by-step installation instructions are in [docs/INSTALLATION.md](docs/INSTALLATION.md).
+
+### Fedora Linux (`x86_64`)
+Verify the downloaded RPM against `SHA256SUMS.txt`, then install or upgrade:
 
 ```bash
-sudo dnf install ./astroAnime-<version>-x86_64.rpm
+sudo dnf install ./astroAnime-0.1.4-2.fc45.x86_64.rpm
+# or upgrade an existing installation (preserves ~/.local/share/io.github.astronyd.astroanime/astroanime.db):
+sudo dnf upgrade ./astroAnime-0.1.4-2.fc45.x86_64.rpm
 ```
 
-Upgrading an existing RPM preserves your local database at `~/.local/share/io.github.astronyd.astroanime/astroanime.db`.
+### Android Phone & Tablet
+Verify `astroAnime-Mobile-0.1.4-release.apk` against `SHA256SUMS.txt` and the official certificate fingerprint in [SECURITY.md](SECURITY.md), then install via file manager or `adb install -r astroAnime-Mobile-0.1.4-release.apk`.
 
-### Android Mobile, Tablet & Android TV
-Download the corresponding APK (`astroAnime-Mobile-<version>-release.apk` or `astroAnime-TV-<version>-release.apk`), verify its SHA-256 digest and signing certificate fingerprint (see [SECURITY.md](SECURITY.md)), and install on your device.
+### Android TV & Google TV
+Verify `astroAnime-TV-0.1.4-release.apk`, then sideload via ADB (`adb install -r astroAnime-TV-0.1.4-release.apk`) or USB/file manager and launch **astroAnime TV** from the Leanback launcher.
 
 ---
 
-## Building from Source
-
-Full build prerequisites, troubleshooting, and clean-environment instructions are documented in [docs/BUILDING.md](docs/BUILDING.md).
-
-### Desktop (Fedora Linux)
-
-```bash
-# 1. Install frontend dependencies from lockfile
-npm --prefix desktop ci
-
-# 2. Run Rust unit, privacy, and playback tests
-cargo test --manifest-path desktop/Cargo.toml
-
-# 3. Typecheck and build the React frontend
-npm --prefix desktop run typecheck
-npm --prefix desktop run build
-
-# 4. Build a native Fedora x86_64 RPM (with reproducible build-path remapping)
-./scripts/build-desktop-rpm.sh
-
-# 5. Run the source and binary privacy audit
-./scripts/privacy-audit.sh
-```
-
-### Android (Mobile, Tablet & TV)
-
-Ensure `JAVA_HOME` (JDK 21) and `ANDROID_HOME` (or `android/local.properties`) point to your local installations. No private signing keys are required to build debug or unsigned release variants.
-
-```bash
-# Run Android JVM unit tests
-./scripts/test-android.sh
-
-# Run lint and assemble Mobile & TV debug and unsigned release APKs
-cd android
-./gradlew :mobile:lintDebug :tv:lintDebug \
-          :mobile:assembleDebug :tv:assembleDebug \
-          :mobile:assembleRelease :tv:assembleRelease --no-daemon
-```
-
----
-
-## Controls & Shortcuts
+## Controls & Navigation
 
 ### Desktop Keyboard Shortcuts
 | Key | Action |
@@ -134,59 +84,74 @@ cd android
 | `M` | Toggle Mute |
 | `A` | Toggle Audio Language / Track Menu |
 | `S` | Toggle Subtitles Menu |
-| `Esc` | Close active drawer, exit fullscreen, or exit player |
+| `Esc` | Close drawer, exit fullscreen, or exit playback |
 
 ### Android TV Remote Controls
-| Remote Key | Action |
+| Remote Button | Action |
 |---|---|
 | `Play/Pause` | Toggle Play / Pause |
-| `D-Pad Center` / `OK` | Show controls / Select focused control |
+| `D-Pad Center` / `OK` | Reveal controls / select focused item |
 | `D-Pad Left` / `Rewind` | Seek backward 10s (when overlay hidden) |
 | `D-Pad Right` / `Fast Forward` | Seek forward 10s (when overlay hidden) |
-| `D-Pad Up` / `Down` | Reveal playback controls and navigate drawers |
-| `Menu` | Open in-player settings / menus |
-| `Back` | Close drawer, hide controls, or return to details |
+| `D-Pad Up` / `Down` | Show overlay and navigate player menus |
+| `Menu` | Open in-player settings / drawers |
+| `Back` | Close drawer, hide overlay, or return to details |
 
 ---
 
-## Playback Preferences & Strict Source Locking
+## Building from Source
 
-Under **Settings -> Streaming & Playback**, you can configure global defaults (`Preferred Audio`, `Preferred Subtitles`, `Preferred Source`, `Source Behavior`, `Preferred Quality`, `Preferred Dubbing Studio`, `Language Fallback Policy`, OP/ED skip behavior, and autoplay countdown), per-language source overrides, and per-anime overrides.
+Full prerequisites and signing workflows are documented in [docs/BUILDING.md](docs/BUILDING.md).
 
-Setting **Source Behavior** to **Selected Source Only (Strict Lock)** restricts playback exclusively to your chosen provider and language—preventing queries to unrelated providers and never silently switching languages.
+### Fedora Desktop
+```bash
+npm --prefix desktop ci
+cargo test --locked --manifest-path desktop/Cargo.toml
+npm --prefix desktop run typecheck
+npm --prefix desktop run build
+./scripts/build-desktop-rpm.sh
+./scripts/privacy-audit.sh
+```
+
+### Android Mobile, Tablet & TV (No Private Keys Required)
+```bash
+# Requires JDK 21 (JAVA_HOME) and Android SDK 35 (ANDROID_HOME or android/local.properties)
+./scripts/test-android.sh
+cd android
+./gradlew :mobile:lintDebug :tv:lintDebug \
+          :mobile:assembleDebug :tv:assembleDebug \
+          :mobile:assembleRelease :tv:assembleRelease --no-daemon
+```
 
 ---
 
-## Backup & Restore
+## Known Limitations & Third-Party Service Disclosures
 
-- **Desktop:** Use **Settings -> Library Backup** to export or import a local JSON backup file.
-- **Android Mobile & Tablet:** Open **Settings -> Local Backup & Restore (JSON)** and use **Export Backup (JSON)** / **Import Backup (JSON)** via Android's document picker.
-- **Android TV:** Open **Settings -> Local Backup & Restore (JSON)** using the D-pad remote (**Export Backup (JSON)**, **Quick Save Downloads**, and **Import Backup (JSON)**).
-
-Backups include Favorites, Library status/ratings/notes, Watch History, Playback Progress, App Settings, Per-Anime Overrides, and Language Overrides. Credentials, authentication tokens, signed media URLs, and diagnostics are always excluded.
+- **Third-Party External Services:** astroAnime does not host or redistribute media files, bypass DRM/paywalls, or circumvent anti-bot challenges. Optional online metadata (`AniList`, `AniSkip`) and third-party streaming resolvers (`AniZone`, `Zoko`, `AniLiberty`, `AnimeVost`) are independent external services subject to their own terms, regional availability, and applicable laws. Any or all online providers can be disabled in **Settings -> Privacy & Network**. See [docs/PROVIDERS.md](docs/PROVIDERS.md).
+- **Android Local HTTP Jellyfin:** Under Android's default-deny `usesCleartextTraffic="false"` policy, Android OS does not support CIDR exemptions in `network_security_config.xml`. Use HTTPS or a local hostname (`*.local`, `*.lan`, `*.home.arpa`, `localhost`) for self-hosted Jellyfin on Android; Desktop Linux supports RFC1918 LAN HTTP directly.
+- **Android Lint Warnings (Non-Critical):** `0` lint errors; remaining advisory warnings (`DataExtractionRules`, `PictureInPictureIssue`, TV `QueryPermissionsNeeded`, `DiscouragedApi` landscape lock, icon shapes, minor dependency updates) are non-blocking and documented for future maintenance releases.
 
 ---
 
-## Known Limitations
+## Documentation & Community
 
-- **Android Cleartext LAN IP Restriction:** Under strict default-deny `usesCleartextTraffic="false"`, Android OS does not permit CIDR-wide cleartext exemptions in `network_security_config.xml`. Self-hosted Jellyfin on Android requires HTTPS or a local hostname (`*.local`, `*.lan`, `*.home.arpa`, `localhost`). Desktop Linux permits RFC1918 LAN Jellyfin HTTP directly via `PrivacyGate`.
-- **External Provider Availability:** Third-party streaming providers are independent external services whose availability, catalogue coverage, and resolution options vary by region and over time.
-- **Licensing Finalization Pending:** Root repository license selection and final third-party provider licensing review are scheduled prior to public tag publication. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
----
-
-## Documentation
-
+- [Installation Guide](docs/INSTALLATION.md)
 - [Building from Source](docs/BUILDING.md)
 - [Architecture Overview](docs/ARCHITECTURE.md)
 - [External Services & Providers](docs/PROVIDERS.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
-- [Privacy Policy & Network Inventory](PRIVACY.md)
-- [Security Policy](SECURITY.md)
+- [Privacy Policy](PRIVACY.md)
+- [Security Policy & Signature Verification](SECURITY.md)
 - [Contributing Guidelines](CONTRIBUTING.md)
 - [Code of Conduct](CODE_OF_CONDUCT.md)
 - [Changelog](CHANGELOG.md)
-- [Third-Party Notices](THIRD_PARTY_NOTICES.md)
+
+---
+
+## License & Acknowledgments
+
+astroAnime is licensed under the **[MIT License](LICENSE)** (`Copyright (c) 2026 Justin`).
+Open-source dependency licenses, dynamic system-library relationships (`libmpv.so.2`), and provenance credits (including the read-only `MIT-0` architectural reference `sanilili/desktoprepo1`) are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [ATTRIBUTIONS.md](ATTRIBUTIONS.md).
 
 ---
 
