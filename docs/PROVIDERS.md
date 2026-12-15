@@ -1,39 +1,46 @@
 # External Services & Provider Architecture
 
-astroAnime decouples catalogue metadata from streaming resolution and supports local files, self-hosted media servers, and optional online integrations. All external network calls are routed through `PrivacyGate` and are completely disabled when **Offline Mode** is enabled.
+astroAnime decouples catalogue metadata from video playback and supports local media files, self-hosted Jellyfin servers, direct URLs, and optional online integrations. Every outbound request routes through `PrivacyGate` and is completely blocked when **Offline Mode** is enabled.
 
 ---
 
-## 1. Metadata & Skip Timestamp Services
+## 1. Separation of Concerns
 
-| Service | Protocol / Endpoint | Purpose | Control |
-|---|---|---|---|
-| **AniList** | `https://graphql.anilist.co` | Public anime discovery, search, localized titles, episode counts, cover artwork | Toggle **Online Metadata** / **Remote Artwork** or enable Offline Mode |
-| **AniSkip v2** | `https://api.aniskip.com` | Community opening/ending skip intervals by MAL ID and episode number | Toggle **Skip Timestamps** or set OP/ED skip modes to **Disabled** |
+When evaluating astroAnime's integrations, five distinct boundaries apply:
 
----
-
-## 2. Streaming & Media Sources
-
-| Source | Languages / Formats | Notes |
-|---|---|---|
-| **Local Media** | Any embedded/external audio & subtitle tracks (MKV/MP4/SRT/ASS/VTT) | 100% offline; Desktop folder scan or Android SAF `OpenDocument` |
-| **Jellyfin (Self-Hosted)** | User server tracks & HLS/direct streams | Credentials stored in Linux Secret Service / Android Keystore; never contacts third parties |
-| **Direct Authorized URL** | HLS / DASH / MP4 | Plays user-supplied stream URLs directly |
-| **AniLiberty API v1** | Russian Dub (`ru`), HLS (`480p`–`1080p`) | Official REST v1 API (`https://aniliberty.top/api/v1`); supports Strict Source Lock |
-| **AnimeVost API v1** | Russian Dub (`ru`), HTTPS MP4 (`480p`/`720p`) | REST v1 API (`https://api.animevost.org/v1`); stream URLs automatically upgraded to `https://video.animetop.info` and checked via `HEAD` |
-| **AniZone** | Japanese (`ja`) / English Dub (`en`), demuxed HLS & `.ass` subtitles | Optional third-party stream resolver (`https://anizone.to`) |
-| **Zoko** | Japanese (`ja`) / English Dub (`en`), HLS & `.vtt` subtitles | Optional MAL-mapped resolver (`https://zokoanime.video`); validates `default_audio` and demuxed tracks to prevent SUB/DUB reversal |
+1. **Application Source Code Licensing:** astroAnime's original code is licensed under the [MIT License](../LICENSE).
+2. **Third-Party API & Service Terms:** External APIs and resolvers remain independent third-party services governed by their own terms of use and rate limits.
+3. **Media Redistribution Rights:** astroAnime does **not** bundle, host, mirror, or redistribute copyrighted episodes, subtitles, or promotional artwork.
+4. **User-Provided Playback:** Local files, self-hosted Jellyfin servers, and user-entered direct stream URLs involve zero third-party anime streaming services.
+5. **Metadata & Dynamic Artwork:** Cover images and descriptions loaded from metadata APIs at runtime belong to their respective rights holders and can be disabled via **Remote Artwork** or **Offline Mode**.
 
 ---
 
-## 3. Canonical Matching & Audio Correctness
+## 2. Service Classification & Provenance
 
-- **Sequel & Season Isolation:** `TitleMatcher` / `title_match.rs` enforces MAL ID equality when available, canonical sequel/season/OVA/movie token boundaries (preventing cross-contamination such as *Naruto* vs. *Naruto: Shippuuden*), release-year tolerance, and non-regular episode label filtering.
-- **No Silent Language Swapping:** Canonical codes (`ja`, `en`, `ru`) are normalized consistently; generic `"dub"` labels without provider-specific evidence are never assumed to be English. If a requested language is unavailable on a locked source, astroAnime informs the user and offers explicit alternatives rather than silently substituting another language.
+| Service | Category | Endpoint | API / Terms Provenance | Control |
+|---|---|---|---|---|
+| **Local Media** | Local Files | Local FS / Android SAF | 100% offline, user-owned files | Always available offline |
+| **Jellyfin** | Self-Hosted | User-configured URL | Official Jellyfin REST OpenAPI (`GPL-2.0` server, user-hosted) | Opt-in (disabled until user enters server URL) |
+| **Direct Stream URL** | User-Supplied | User-entered URL | User-supplied authorized HLS/DASH/MP4 stream | User-initiated only |
+| **AniList** | Metadata | `https://graphql.anilist.co` (+ `https://s4.anilist.co`) | Official documented public GraphQL API; free for non-commercial open-source use (rate-limited; attribution provided in `ATTRIBUTIONS.md`) | Toggle **Online Metadata** / **Remote Artwork** or Offline Mode |
+| **AniSkip v2** | Skip Timestamps | `https://api.aniskip.com` | Public open-source community timestamp REST API (receives only MAL ID + episode number) | Toggle **Skip Timestamps** or set OP/ED skip modes to **Disabled** |
+| **AniLiberty** | Third-Party Resolver (`RU DUB`) | `https://aniliberty.top/api/v1` | Community-maintained public REST v1 API (no formal corporate ToS; community non-commercial/attribution norms; subject to regional copyright laws) | Per-provider toggle + Strict Source Lock |
+| **AnimeVost** | Third-Party Resolver (`RU DUB`) | `https://api.animevost.org/v1` + `https://video.animetop.info` | Unofficial community REST endpoint without formal public developer ToS; MP4 URLs upgraded to HTTPS and checked via `HEAD` | Per-provider toggle + Strict Source Lock |
+| **AniZone** | Third-Party Resolver (`SUB`/`ENG DUB`) | `https://anizone.to` | Unofficial third-party web streaming resolver (no formal developer API license; no DRM or anti-bot circumvention) | Per-provider toggle + Strict Source Lock |
+| **Zoko** | Third-Party Resolver (`SUB`/`ENG DUB`) | `https://zokoanime.video` | Unofficial MAL-mapped third-party resolver (no formal developer API license; validates `default_audio` and demuxed HLS audio tracks) | Per-provider toggle + Strict Source Lock |
 
 ---
 
-## 4. Terms & Responsibility Notice
+## 3. Important Compliance & Usage Notice
 
-astroAnime does not host media files, operate streaming servers, bypass DRM/paywalls, or circumvent anti-bot challenges. Third-party services integrated as optional resolvers are independent external platforms subject to their own terms of service, regional availability, and legal restrictions. Users are responsible for complying with applicable laws and service terms in their jurisdiction.
+- astroAnime never bypasses DRM, paywalls, authentication gates, or anti-bot/Cloudflare challenges, and embeds zero private third-party API keys or extracted cookies.
+- A documentation notice is **not** legal clearance for third-party streaming endpoints. Third-party resolvers (`AniZone`, `Zoko`, `AniLiberty`, `AnimeVost`) are independent external websites whose legal status, availability, and terms vary by jurisdiction.
+- Users who want strictly local or self-hosted operation can disable any or all third-party streaming providers inside **Settings -> Privacy & Network** or enable **Offline Mode** / **Strict Source Locking** (for example, locking exclusively to self-hosted Jellyfin).
+
+---
+
+## 4. Canonical Matching & Audio Correctness
+
+- **Sequel & Season Isolation:** `TitleMatcher` / `title_match.rs` validates MAL IDs when present, enforces canonical sequel/season/OVA/movie boundaries (e.g., separating *Naruto* from *Naruto: Shippuuden*), checks release-year tolerances, and filters non-regular special/OVA labels.
+- **No Silent Language Swapping:** Canonical audio codes (`ja`, `en`, `ru`) are strictly enforced; generic `"dub"` labels without provider context are never assumed to be English. When a requested language is unavailable on a locked source, astroAnime notifies the user rather than silently substituting another language.
