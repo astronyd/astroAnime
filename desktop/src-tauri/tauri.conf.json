@@ -45,7 +45,7 @@
     "license": "MIT",
     "linux": {
       "rpm": {
-        "release": "1.fc45",
+        "release": "2.fc45",
         "depends": [
           "mpv-libs",
           "gtk3",
