@@ -12,6 +12,10 @@
   Fedora Linux Desktop &middot; Android Mobile &amp; Tablet &middot; Android TV &amp; Google TV &middot; MIT License
 </p>
 
+<p align="center">
+  <strong>English</strong> &middot; <a href="README.ru.md">Русский</a>
+</p>
+
 ---
 
 ## Overview
